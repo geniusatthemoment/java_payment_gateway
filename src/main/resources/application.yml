@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: payment-gateway-simulator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payment_sim}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:12}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 3000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+info:
+  app:
+    name: Payment Gateway Simulator
+    description: Pet project with production-grade backend and SRE practices
+    version: 1.1.0
+
+app:
+  webhook:
+    max-attempts: ${WEBHOOK_MAX_ATTEMPTS:5}
+    initial-backoff-seconds: ${WEBHOOK_INITIAL_BACKOFF_SECONDS:10}
+    polling-ms: ${WEBHOOK_POLLING_MS:5000}
