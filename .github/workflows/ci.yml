@@ -30,6 +30,8 @@ jobs:
     needs: ci
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    env:
+      GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
 
     permissions:
       contents: read
@@ -50,15 +52,15 @@ jobs:
           tags: payment-gateway-simulator:${{ github.sha }}
 
       - name: Login to GHCR
-        if: github.ref == 'refs/heads/main' && secrets.GHCR_TOKEN != ''
+        if: ${{ github.ref == 'refs/heads/main' && env.GHCR_TOKEN != '' }}
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          password: ${{ env.GHCR_TOKEN }}
 
       - name: Push image to GHCR (main only)
-        if: github.ref == 'refs/heads/main' && secrets.GHCR_TOKEN != ''
+        if: ${{ github.ref == 'refs/heads/main' && env.GHCR_TOKEN != '' }}
         uses: docker/build-push-action@v6
         with:
           context: .
